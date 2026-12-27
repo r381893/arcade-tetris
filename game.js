@@ -753,19 +753,6 @@
     context.restore();
   }
 
-  function drawGhostBlock(context, px, py, size, type) {
-    const def = PIECES[type];
-    context.save();
-    context.strokeStyle = def.color;
-    context.lineWidth = 2;
-    context.globalAlpha = 0.42;
-    context.strokeRect(px + 2.5, py + 2.5, size - 5, size - 5);
-    context.fillStyle = def.glow;
-    context.globalAlpha = 0.12;
-    context.fillRect(px + 3, py + 3, size - 6, size - 6);
-    context.restore();
-  }
-
   function drawMiniPiece(context, canvasW, canvasH, type, offsetY = 0, boxH = canvasH, dimmed = false) {
     if (!type) return;
     const shape = PIECES[type].shapes[0];
@@ -889,23 +876,9 @@
       ctx.restore();
     }
 
-    // Ghost & Current Active Piece
+    // Current Active Piece
     if (current && state === "playing") {
       const matrix = PIECES[current.type].shapes[current.rot];
-      const ghostY = getGhostY();
-
-      // Ghost
-      if (ghostY > current.y) {
-        for (let r = 0; r < matrix.length; r++) {
-          for (let c = 0; c < matrix[r].length; c++) {
-            if (!matrix[r][c]) continue;
-            const vy = ghostY + r - HIDDEN_ROWS;
-            if (vy >= 0) {
-              drawGhostBlock(ctx, (current.x + c) * CELL, vy * CELL, CELL, current.type);
-            }
-          }
-        }
-      }
 
       // Active piece (pulses slightly while in lock delay)
       const lockAlpha = isOnGround() ? 0.78 + 0.22 * Math.cos((lockTimer / LOCK_DELAY_MS) * Math.PI * 3) : 1;

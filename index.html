@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ARCADE TETRIS // 經典街機俄羅斯方塊</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade-cabinet" id="arcadeCabinet">
+    <!-- Top Marquee -->
+    <header class="marquee">
+      <div class="marquee-glow"></div>
+      <div class="marquee-left">
+        <span class="badge-coin" id="creditDisplay">CREDIT 01</span>
+        <span class="marquee-sub">1989 RETRO EDITION</span>
+      </div>
+      <h1 class="marquee-title">
+        <span class="t-c1">T</span><span class="t-c2">E</span><span class="t-c3">T</span><span class="t-c4">R</span><span class="t-c5">I</span><span class="t-c6">S</span>
+        <small>街機加速版</small>
+      </h1>
+      <div class="marquee-actions">
+        <button class="sys-btn" id="btnSound" type="button" title="音效與音樂開關 (M)" aria-label="切換音效">
+          🔊 音樂
+        </button>
+        <button class="sys-btn" id="btnPause" type="button" title="暫停遊戲 (P)" aria-label="暫停遊戲">
+          ⏸ 暫停
+        </button>
+      </div>
+    </header>
+
+    <!-- CRT Monitor Bezel -->
+    <main class="crt-bezel">
+      <div class="crt-screen" id="crtScreen">
+        <div class="scanlines"></div>
+
+        <!-- Mobile compact top stats bar -->
+        <div class="mobile-hud">
+          <div class="m-stat">
+            <span class="m-label">1UP SCORE</span>
+            <span class="m-val" id="mScore">000000</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-label">HI-SCORE</span>
+            <span class="m-val hi" id="mHighScore">010000</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-label">LV / SPD</span>
+            <span class="m-val accent" id="mLevel">01</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-label">LINES</span>
+            <span class="m-val" id="mLines">000</span>
+          </div>
+        </div>
+
+        <div class="play-layout">
+          <!-- Left HUD Panel -->
+          <aside class="side-panel left-panel">
+            <div class="panel-box hold-box">
+              <div class="panel-label">HOLD <small>[C]</small></div>
+              <canvas id="holdCanvas" width="96" height="76"></canvas>
+            </div>
+
+            <div class="panel-box stats-box desktop-only">
+              <div class="stat-group">
+                <span class="stat-label">HIGH SCORE</span>
+                <span class="stat-value hi" id="highScoreVal">010000</span>
+              </div>
+              <div class="stat-group">
+                <span class="stat-label">1UP SCORE</span>
+                <span class="stat-value" id="scoreVal">000000</span>
+              </div>
+              <div class="stat-group">
+                <span class="stat-label">LINES</span>
+                <span class="stat-value" id="linesVal">000</span>
+              </div>
+            </div>
+
+            <div class="panel-box speed-box">
+              <div class="panel-label">LEVEL</div>
+              <div class="level-big" id="levelVal">01</div>
+              <div class="speed-meter-wrap" title="下落速度等級">
+                <div class="speed-meter-bar" id="speedMeterBar"></div>
+              </div>
+              <div class="speed-tag" id="speedTag">SPEED 1.0x</div>
+            </div>
+          </aside>
+
+          <!-- Center Playfield -->
+          <div class="board-stage">
+          <section class="board-frame" id="boardFrame">
+            <canvas id="boardCanvas" width="300" height="600"></canvas>
+
+            <!-- Floating Combo / Action Toast -->
+            <div class="action-toast" id="actionToast" aria-live="polite"></div>
+          </section>
+          </div>
+
+          <!-- Right HUD Panel -->
+          <aside class="side-panel right-panel">
+            <div class="panel-box next-box">
+              <div class="panel-label">NEXT</div>
+              <canvas id="nextCanvas" width="96" height="210"></canvas>
+            </div>
+
+            <div class="panel-box controls-legend desktop-only">
+              <div class="panel-label">CONTROLS</div>
+              <ul class="legend-list">
+                <li><kbd>←</kbd><kbd>→</kbd> 左右移動</li>
+                <li><kbd>↑</kbd> / <kbd>X</kbd> 順時針轉</li>
+                <li><kbd>Z</kbd> 逆時針轉</li>
+                <li><kbd>↓</kbd> 軟降加速</li>
+                <li><kbd>Space</kbd> 瞬間落下</li>
+                <li><kbd>C</kbd> 暫存方塊</li>
+                <li><kbd>P</kbd> 暫停 <kbd>M</kbd> 靜音</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Start / Pause / Game Over Overlay -->
+        <div class="screen-overlay" id="screenOverlay">
+          <div class="overlay-card" id="overlayCard">
+            <div class="arcade-blink" id="overlayHeader">INSERT COIN / PUSH START</div>
+            <h2 class="overlay-title" id="overlayTitle">經典街機方塊</h2>
+            <p class="overlay-desc" id="overlayDesc">每消除 10 排自動升級加速，挑戰極限手速！</p>
+
+            <div class="start-level-picker" id="levelPickerWrap">
+              <span class="picker-label">起始速度等級：</span>
+              <div class="picker-btns" role="group" aria-label="起始等級">
+                <button type="button" class="lvl-chip active" data-start-level="1">LV 1 標準</button>
+                <button type="button" class="lvl-chip" data-start-level="5">LV 5 快節奏</button>
+                <button type="button" class="lvl-chip" data-start-level="10">LV 10 高速</button>
+                <button type="button" class="lvl-chip" data-start-level="15">LV 15 大師</button>
+              </div>
+            </div>
+
+            <div class="final-stats hidden" id="finalStats">
+              <div>最終分數：<strong id="finalScore">0</strong></div>
+              <div>最高等級：<strong id="finalLevel">1</strong> ｜ 消除行數：<strong id="finalLines">0</strong></div>
+            </div>
+
+            <div class="overlay-btns">
+              <button type="button" class="coin-btn" id="btnInsertCoin">🪙 投幣 (COIN)</button>
+              <button type="button" class="start-btn" id="btnStartGame">▶ 1P START</button>
+            </div>
+
+            <div class="key-hint-mini">
+              鍵盤：← → 移動 ｜ ↑/X 旋轉 ｜ ↓ 加速 ｜ 空白鍵 瞬間落下 ｜ C 暫存
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Arcade Control Deck (Touch & Mouse Friendly) -->
+    <footer class="control-deck" aria-label="街機觸控操作盤">
+      <div class="deck-dpad">
+        <button type="button" class="arcade-btn dpad-btn" data-action="left" aria-label="左移">
+          <span class="btn-icon">◀</span>
+          <span class="btn-sub">左移</span>
+        </button>
+        <button type="button" class="arcade-btn dpad-btn down-btn" data-action="down" aria-label="加速下落">
+          <span class="btn-icon">▼</span>
+          <span class="btn-sub">軟降</span>
+        </button>
+        <button type="button" class="arcade-btn dpad-btn" data-action="right" aria-label="右移">
+          <span class="btn-icon">▶</span>
+          <span class="btn-sub">右移</span>
+        </button>
+      </div>
+
+      <div class="deck-actions">
+        <button type="button" class="arcade-btn act-hold" data-action="hold" aria-label="暫存方塊">
+          <span class="btn-icon">⇄</span>
+          <span class="btn-sub">暫存</span>
+        </button>
+        <button type="button" class="arcade-btn act-rot-ccw" data-action="rotateCCW" aria-label="逆時針旋轉">
+          <span class="btn-icon">↺</span>
+          <span class="btn-sub">逆轉</span>
+        </button>
+        <button type="button" class="arcade-btn act-rot-cw" data-action="rotateCW" aria-label="順時針旋轉">
+          <span class="btn-icon">↻</span>
+          <span class="btn-sub">旋轉</span>
+        </button>
+        <button type="button" class="arcade-btn act-drop" data-action="hardDrop" aria-label="瞬間落下">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-sub">瞬落</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -997,7 +997,7 @@
   window.addEventListener("keydown", (e) => {
     const code = e.code;
 
-    if (["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Space"].includes(code)) {
+    if (["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Space", "Digit0", "Numpad0"].includes(code)) {
       e.preventDefault();
     }
 
@@ -1014,7 +1014,7 @@
     }
 
     if (state === "title" || state === "gameover") {
-      if (code === "Enter" || code === "Space") {
+      if (code === "Enter" || code === "Space" || code === "Digit0" || code === "Numpad0") {
         startNewGame();
       } else if (code === "Digit5" || code === "KeyC") {
         insertCoin();
@@ -1046,6 +1046,8 @@
         softDropTimer = 0;
         softDropStep();
         break;
+      case "Digit0":
+      case "Numpad0":
       case "ArrowUp":
       case "KeyW":
       case "KeyX":
